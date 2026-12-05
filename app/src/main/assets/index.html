@@ -1,0 +1,859 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#101827">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Abdullah Calculator V5</title>
+/*<style> V7 - Tablet Full Screen Design */
+
+html {
+    min-height: 100%;
+    background: #080d18;
+}
+
+body {
+    margin: 0;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 16px;
+    display: block;
+    background: linear-gradient(145deg,#080d18,#17243a);
+}
+
+.app {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+button {
+    min-height: 65px;
+    font-size: 23px;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 8px;
+    }
+
+    .app {
+        padding: 16px;
+    }
+}
+<style>
+* { box-sizing:border-box; }
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("Offline mode enabled"))
+      .catch(error => console.error(error));
+  });
+}
+
+// Persistent calculator memory
+let calcMemory = Number(localStorage.getItem("calcMemory") || 0);
+
+function currentNumber() {
+  const n = Number(expression || result.textContent || 0);
+  if (!Number.isFinite(n)) throw Error("قيمة غير صالحة");
+  return n;
+}
+function updateMemoryStatus() {
+  document.getElementById("memory-status").textContent =
+    "الذاكرة: " + calcMemory;
+}
+function memoryAdd() {
+  calcMemory += currentNumber();
+  localStorage.setItem("calcMemory", calcMemory);
+  updateMemoryStatus();
+}
+function memorySubtract() {
+  calcMemory -= currentNumber();
+  localStorage.setItem("calcMemory", calcMemory);
+  updateMemoryStatus();
+}
+function memoryRecall() {
+  expression = String(calcMemory);
+  update();
+}
+function memoryClear() {
+  calcMemory = 0;
+  localStorage.setItem("calcMemory", "0");
+  updateMemoryStatus();
+}
+
+// Unit converter
+const unitSets = {
+  length: {
+    "متر": 1, "كيلومتر": 1000, "سنتيمتر": 0.01,
+    "مليمتر": 0.001, "ميل": 1609.344, "قدم": 0.3048
+  },
+  weight: {
+    "كيلوغرام": 1, "غرام": 0.001, "مليغرام": 0.000001,
+    "طن": 1000, "رطل": 0.45359237
+  },
+  temperature: {
+    "مئوية": "c", "فهرنهايت": "f", "كلفن": "k"
+  }
+};
+
+function updateUnitOptions() {
+  const type = document.getElementById("unit-type").value;
+  const names = Object.keys(unitSets[type]);
+  for (const id of ["unit-from", "unit-to"]) {
+    const select = document.getElementById(id);
+    select.innerHTML = "";
+    names.forEach(name => {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      select.appendChild(option);
+    });
+  }
+  if (names.length > 1) {
+    document.getElementById("unit-to").selectedIndex = 1;
+  }
+  document.getElementById("unit-result").textContent =
+    "أدخل القيمة واضغط تحويل";
+}
+
+function convertUnits() {
+  const type = document.getElementById("unit-type").value;
+  const value = Number(document.getElementById("unit-value").value);
+  const from = document.getElementById("unit-from").value;
+  const to = document.getElementById("unit-to").value;
+  const output = document.getElementById("unit-result");
+
+  if (!Number.isFinite(value) ||
+      document.getElementById("unit-value").value.trim() === "") {
+    output.textContent = "أدخل قيمة صحيحة";
+    return;
+  }
+
+  let answer;
+  if (type === "temperature") {
+    let c;
+    if (from === "مئوية") c = value;
+    else if (from === "فهرنهايت") c = (value - 32) * 5 / 9;
+    else c = value - 273.15;
+
+    if (to === "مئوية") answer = c;
+    else if (to === "فهرنهايت") answer = c * 9 / 5 + 32;
+    else answer = c + 273.15;
+  } else {
+    answer = value * unitSets[type][from] / unitSets[type][to];
+  }
+
+  if (!Number.isFinite(answer)) {
+    output.textContent = "تعذر التحويل";
+    return;
+  }
+
+  answer = Number(answer.toPrecision(12));
+  output.textContent = value + " " + from + " = " + answer + " " + to;
+}
+
+updateMemoryStatus();
+updateUnitOptions();
+
+</script>
+body {
+  margin:0; min-height:100vh;
+  background:linear-gradient(145deg,#080d18,#17243a);
+  color:white; font-family:Arial,sans-serif;
+  display:flex; justify-content:center; align-items:center;
+  padding:18px;
+}
+.app {
+  width:100%; max-width:410px;
+  background:#111c2e; padding:22px;
+  border:1px solid #263b55;
+  border-radius:25px;
+  box-shadow:0 15px 55px #0009;
+}
+h2 {text-align:center;color:#67e8f9;margin:5px;}
+.sub {text-align:center;color:#91a5bd;font-size:12px;margin-bottom:20px;}
+.display {
+  background:#081321;padding:20px;
+  border-radius:16px;text-align:left;
+  margin-bottom:18px;min-height:100px;
+  overflow-wrap:anywhere;
+}
+#expression {color:#94a3b8;font-size:17px;min-height:25px;}
+#result {font-size:34px;color:#67e8f9;margin-top:8px;}
+.buttons {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+button {
+  border:0;border-radius:13px;padding:18px 5px;
+  font-size:21px;color:white;background:#26364d;
+  cursor:pointer;touch-action:manipulation;
+}
+button:active {transform:scale(.95);}
+.op {background:#164e63;color:#67e8f9;}
+.clear {background:#713b49;}
+.equal {background:#0891b2;grid-column:span 2;}
+.history {
+  margin-top:20px;background:#081321;
+  padding:15px;border-radius:15px;
+}
+.history h3 {color:#67e8f9;margin-top:0;}
+#records {max-height:150px;overflow:auto;color:#cbd5e1;font-size:14px;}
+.record {padding:8px;border-bottom:1px solid #26364d;}
+.small {
+  font-size:14px;padding:10px 14px;
+  background:#26364d;margin-top:10px;
+}
+#splash-screen {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  background:radial-gradient(circle,#164e63,#080d18 75%);
+  color:white;
+  text-align:center;
+  transition:opacity .7s ease;
+}
+#splash-screen h1 {
+  color:#67e8f9;
+  font-size:32px;
+  letter-spacing:2px;
+}
+#splash-screen p {color:#cbd5e1;}
+#splash-screen button {
+  margin-top:25px;
+  padding:14px 30px;
+  background:#0891b2;
+  border:0;
+  border-radius:14px;
+  color:white;
+}
+.splash-hidden {
+  opacity:0;
+  pointer-events:none;
+}
+
+.scientific {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-top:12px;
+}
+.scientific button {
+  background:#164e63;
+  color:#67e8f9;
+  font-size:17px;
+  padding:14px 4px;
+}
+
+
+#mode-toggle {
+  width:100%;
+  margin:12px 0;
+  background:#164e63;
+  color:#67e8f9;
+  font-size:15px;
+}
+.scientific.hidden { display:none; }
+
+
+.theme-area { margin:12px 0; text-align:right; }
+.theme-area label { display:block; color:#94a3b8; margin-bottom:7px; }
+.theme-area select {
+  width:100%; padding:12px; border:0; border-radius:10px;
+  background:#26364d; color:white; font-size:16px;
+}
+body.theme-purple { background:#160d27; }
+body.theme-purple .app { background:#24133d; }
+body.theme-purple .display { background:#130a22; }
+body.theme-purple button { background:#493078; }
+body.theme-purple .op, body.theme-purple .scientific button { background:#6b21a8; color:#e9d5ff; }
+body.theme-purple #result { color:#d8b4fe; }
+body.theme-gold { background:#17130a; }
+body.theme-gold .app { background:#29200e; }
+body.theme-gold .display { background:#100d07; }
+body.theme-gold button { background:#493914; }
+body.theme-gold .op, body.theme-gold .scientific button { background:#785b16; color:#fde68a; }
+body.theme-gold #result { color:#facc15; }
+body.theme-green { background:#071b16; }
+body.theme-green .app { background:#0d3025; }
+body.theme-green .display { background:#06170f; }
+body.theme-green button { background:#14543d; }
+body.theme-green .op, body.theme-green .scientific button { background:#166534; color:#bbf7d0; }
+body.theme-green #result { color:#86efac; }
+
+
+.pro-controls {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:12px 0;
+}
+.pro-controls button:last-child {
+  grid-column:1 / -1;
+  background:#164e63;
+  color:#67e8f9;
+}
+.record-time {
+  display:block;
+  color:#94a3b8;
+  font-size:12px;
+  margin-top:5px;
+}
+\n</style>
+
+<style>
+.advanced-panel {
+  margin: 14px 0;
+  padding: 14px;
+  background: #0b1728;
+  border: 1px solid #263b55;
+  border-radius: 14px;
+}
+.advanced-panel h3 {
+  color: #67e8f9;
+  margin: 4px 0 12px;
+}
+.advanced-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+.advanced-panel select,
+.advanced-panel input {
+  width: 100%;
+  padding: 12px;
+  margin: 5px 0;
+  border: 0;
+  border-radius: 9px;
+  background: #26364d;
+  color: white;
+  font-size: 16px;
+}
+.advanced-panel p {
+  color: #a5f3fc;
+  overflow-wrap: anywhere;
+}
+
+/* NEON GLASS PRO UPGRADE */
+body {
+  background:
+    radial-gradient(ellipse at 15% 10%, #164e6355, transparent 45%),
+    radial-gradient(ellipse at 85% 90%, #2563eb33, transparent 45%),
+    linear-gradient(145deg,#050914,#101d32,#080d18);
+  background-attachment: fixed;
+}
+
+.app {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg,#17263beF,#0b1425f5);
+  border: 1px solid #67e8f955;
+  border-radius: 28px;
+  box-shadow:
+    0 20px 65px #0009,
+    inset 0 1px 1px #ffffff18,
+    0 0 25px #0891b222;
+  backdrop-filter: blur(18px);
+}
+
+.app h2 {
+  font-size: 28px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 18px #22d3ee88;
+}
+
+.display {
+  border: 1px solid #67e8f933;
+  background: linear-gradient(135deg,#06101f,#0c2034);
+  box-shadow: inset 0 0 25px #0008, 0 0 18px #0891b222;
+}
+
+#result {
+  text-shadow: 0 0 18px #22d3ee88;
+  font-weight: bold;
+}
+
+button {
+  border: 1px solid #ffffff12;
+  box-shadow: 0 5px 14px #0003;
+  transition: transform .16s ease, box-shadow .16s ease,
+              filter .16s ease;
+}
+
+button:hover {
+  filter: brightness(1.16);
+  box-shadow: 0 0 16px #22d3ee33;
+}
+
+button:active {
+  transform: scale(.94);
+}
+
+.op, .scientific button {
+  border: 1px solid #22d3ee33;
+  box-shadow: inset 0 0 12px #22d3ee12;
+}
+
+.equal {
+  box-shadow: 0 0 20px #0891b255;
+  font-weight: bold;
+}
+
+.advanced-panel, .history {
+  border: 1px solid #67e8f933;
+  background: linear-gradient(145deg,#102239,#091525);
+  box-shadow: 0 8px 24px #0004;
+}
+
+.theme-area select,
+.advanced-panel select,
+.advanced-panel input {
+  border: 1px solid #67e8f944;
+  outline: none;
+}
+
+.theme-area select:focus,
+.advanced-panel select:focus,
+.advanced-panel input:focus {
+  border-color: #22d3ee;
+  box-shadow: 0 0 12px #22d3ee44;
+}
+
+@media (max-width: 480px) {
+  .app {
+    border-radius: 20px;
+  }
+  .app h2 {
+    font-size: 23px;
+  }
+}
+
+</style>
+
+</head>
+<body>\n
+<div id="splash-screen">
+  <div style="font-size:65px">🧮</div>
+  <h1>ABDULLAH CALC</h1>
+  <p>PROFESSIONAL EDITION</p>
+  <p>Welcome Abdullah</p>
+  <button onclick="closeSplash()">START CALCULATOR</button>
+</div>
+
+<div class="app">
+  <h2>ABDULLAH CALC</h2>
+  <div class="sub">PROFESSIONAL EDITION V5</div>
+
+
+  <div class="theme-area">
+    <label>🎨 اختر المظهر</label>
+    <select id="theme-picker" onchange="changeTheme(this.value)">
+      <option value="blue">أزرق نيون</option>
+      <option value="purple">بنفسجي</option>
+      <option value="gold">أسود وذهبي</option>
+      <option value="green">أخضر</option>
+    </select>
+  </div>
+
+  <div class="display">
+    <div id="expression">جاهز للحساب</div>
+    <div id="result">0</div>
+  </div>
+
+  <button id="mode-toggle" onclick="toggleScientific()">الوضع العلمي: تشغيل</button>
+
+  <div class="buttons">
+    <button class="clear" onclick="clearAll()">AC</button>
+    <button onclick="add('(')">(</button>
+    <button onclick="add(')')">)</button>
+    <button onclick="backspace()">⌫</button>
+
+    <button onclick="add('7')">7</button>
+    <button onclick="add('8')">8</button>
+    <button onclick="add('9')">9</button>
+    <button class="op" onclick="add('/')">÷</button>
+
+    <button onclick="add('4')">4</button>
+    <button onclick="add('5')">5</button>
+    <button onclick="add('6')">6</button>
+    <button class="op" onclick="add('*')">×</button>
+
+    <button onclick="add('1')">1</button>
+    <button onclick="add('2')">2</button>
+    <button onclick="add('3')">3</button>
+    <button class="op" onclick="add('-')">−</button>
+
+    <button onclick="useLastResult()">ANS</button>
+    <button onclick="add('0')">0</button>
+    <button onclick="add('.')">.</button>
+    <button class="op" onclick="add('+')">+</button>
+
+    <button class="op" onclick="percent()">%</button>
+    <button class="equal" onclick="calculate()">=</button>
+  </div>
+
+
+
+<div id="memory-panel" class="advanced-panel">
+  <h3>🧠 ذاكرة الحاسبة</h3>
+  <div class="advanced-buttons">
+    <button onclick="memoryAdd()">M+</button>
+    <button onclick="memorySubtract()">M−</button>
+    <button onclick="memoryRecall()">MR</button>
+    <button onclick="memoryClear()">MC</button>
+  </div>
+  <p id="memory-status">الذاكرة: 0</p>
+</div>
+
+<div id="converter-panel" class="advanced-panel">
+  <h3>🔄 محوّل الوحدات</h3>
+  <select id="unit-type" onchange="updateUnitOptions()">
+    <option value="length">الطول</option>
+    <option value="weight">الوزن</option>
+    <option value="temperature">الحرارة</option>
+  </select>
+  <input id="unit-value" type="number" placeholder="أدخل القيمة">
+  <select id="unit-from"></select>
+  <select id="unit-to"></select>
+  <button onclick="convertUnits()">تحويل</button>
+  <p id="unit-result">النتيجة تظهر هنا</p>
+</div>
+
+  <div class="scientific" id="scientific-panel">
+    <button onclick="scientific('sin')">sin</button>
+    <button onclick="scientific('cos')">cos</button>
+    <button onclick="scientific('tan')">tan</button>
+    <button onclick="scientific('sqrt')">√</button>
+    <button onclick="scientific('square')">x²</button>
+    <button onclick="scientific('log')">log</button>
+    <button onclick="scientific('ln')">ln</button>
+    <button onclick="add(String(Math.PI))">π</button>
+  </div>
+
+  <div class="history">
+    <h3>سجل العمليات</h3>
+    <div class="pro-controls">
+      <button class="small" id="sound-toggle" onclick="toggleSound()">🔊 الصوت: تشغيل</button>
+      <button class="small" id="vibrate-toggle" onclick="toggleVibration()">📳 الاهتزاز: تشغيل</button>
+      <button class="small" onclick="exportHistory()">⬇️ تصدير السجل CSV</button>
+    </div>
+    <div id="records">لا توجد عمليات بعد</div>
+    <button class="small" onclick="clearHistory()">مسح السجل</button>
+  </div>
+</div>
+
+<script>
+let expression = "";
+const result = document.getElementById("result");
+const exp = document.getElementById("expression");
+const records = document.getElementById("records");
+
+
+function changeTheme(theme) {
+  document.body.classList.remove("theme-purple", "theme-gold", "theme-green");
+  if (theme !== "blue") document.body.classList.add("theme-" + theme);
+  localStorage.setItem("calcTheme", theme);
+}
+
+const savedTheme = localStorage.getItem("calcTheme") || "blue";
+document.getElementById("theme-picker").value = savedTheme;
+changeTheme(savedTheme);
+
+function update() {
+  exp.textContent = expression || "جاهز للحساب";
+}
+
+function add(value) {
+  if (expression.length >= 100) return;
+  expression += value;
+  update();
+}
+
+function clearAll() {
+  expression = "";
+  result.textContent = "0";
+  update();
+}
+
+function backspace() {
+  expression = expression.slice(0,-1);
+  update();
+}
+
+
+
+let scientificVisible = true;
+let lastResult = localStorage.getItem("calcLastResult") || "0";
+
+function toggleScientific() {
+  scientificVisible = !scientificVisible;
+  document.getElementById("scientific-panel").classList.toggle(
+    "hidden", !scientificVisible
+  );
+  document.getElementById("mode-toggle").textContent =
+    scientificVisible ? "الوضع العلمي: تشغيل" : "الوضع العادي: تشغيل";
+}
+
+function useLastResult() {
+  expression += lastResult;
+  update();
+}
+
+function scientific(fn) {
+  if (!expression) return;
+
+  try {
+    if (!/^[0-9+\-*/().\s]+$/.test(expression))
+      throw Error();
+
+    const value = Function('"use strict"; return (' + expression + ')')();
+    if (typeof value !== "number" || !Number.isFinite(value))
+      throw Error();
+
+    const angle = value * Math.PI / 180;
+    let answer;
+
+    switch (fn) {
+      case "sin": answer = Math.sin(angle); break;
+      case "cos": answer = Math.cos(angle); break;
+      case "tan": answer = Math.tan(angle); break;
+      case "sqrt": answer = Math.sqrt(value); break;
+      case "square": answer = value * value; break;
+      case "log": answer = Math.log10(value); break;
+      case "ln": answer = Math.log(value); break;
+      default: throw Error();
+    }
+
+    if (!Number.isFinite(answer)) throw Error();
+
+    const formatted = Number(answer.toPrecision(12)).toString();
+    lastResult = formatted;
+    localStorage.setItem("calcLastResult", formatted);
+    saveRecord(fn + "(" + expression + ") = " + formatted);
+    expression = formatted;
+    result.textContent = formatted;
+    update();
+  } catch {
+    result.textContent = "خطأ";
+  }
+}
+
+function calculate() {
+  if (!expression) return;
+
+  try {
+    if (!/^[0-9+\-*/().\s]+$/.test(expression))
+      throw Error();
+
+    const answer = Function('"use strict"; return (' + expression + ')')();
+
+    if (typeof answer !== "number" || !Number.isFinite(answer))
+      throw Error();
+
+    const formatted = Number(answer.toPrecision(12)).toString();
+
+    result.textContent = formatted;
+    lastResult = formatted;
+    localStorage.setItem("calcLastResult", formatted);
+    saveRecord(expression + " = " + formatted);
+    expression = formatted;
+    update();
+  } catch {
+    result.textContent = "خطأ";
+  }
+}
+
+function percent() {
+  if (!expression) return;
+  try {
+    if (!/^[0-9+\-*/().\s]+$/.test(expression)) throw Error();
+    const value = Function('"use strict"; return (' + expression + ')')();
+    if (!Number.isFinite(value)) throw Error();
+    expression = String(value / 100);
+    update();
+  } catch {
+    result.textContent = "خطأ";
+  }
+}
+
+
+let soundEnabled = localStorage.getItem("calcSound") !== "off";
+let vibrationEnabled = localStorage.getItem("calcVibration") !== "off";
+
+function updateProControls() {
+  document.getElementById("sound-toggle").textContent =
+    soundEnabled ? "🔊 الصوت: تشغيل" : "🔇 الصوت: إيقاف";
+
+  document.getElementById("vibrate-toggle").textContent =
+    vibrationEnabled ? "📳 الاهتزاز: تشغيل" : "📳 الاهتزاز: إيقاف";
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem("calcSound", soundEnabled ? "on" : "off");
+  updateProControls();
+}
+
+function toggleVibration() {
+  vibrationEnabled = !vibrationEnabled;
+  localStorage.setItem("calcVibration", vibrationEnabled ? "on" : "off");
+  updateProControls();
+}
+
+function playButtonSound() {
+  if (!soundEnabled) return;
+
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ctx = new AudioCtx();
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.frequency.value = 650;
+    gain.gain.setValueAtTime(0.045, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
+    oscillator.start();
+    oscillator.stop(ctx.currentTime + 0.07);
+    oscillator.onended = () => ctx.close();
+  } catch (e) {}
+}
+
+document.addEventListener("click", function(e) {
+  if (!e.target.closest("button")) return;
+
+  playButtonSound();
+
+  if (vibrationEnabled && navigator.vibrate) {
+    navigator.vibrate(15);
+  }
+});
+
+function saveRecord(item) {
+  let history = JSON.parse(localStorage.getItem("calcHistory") || "[]");
+
+  history.unshift({
+    text: String(item),
+    date: new Date().toISOString()
+  });
+
+  history = history.slice(0, 100);
+  localStorage.setItem("calcHistory", JSON.stringify(history));
+  showHistory();
+}
+
+function showHistory() {
+  const history = JSON.parse(localStorage.getItem("calcHistory") || "[]");
+  records.innerHTML = "";
+
+  if (!history.length) {
+    records.textContent = "لا توجد عمليات بعد";
+    return;
+  }
+
+  history.forEach(item => {
+    const entry = typeof item === "string"
+      ? {text: item, date: null}
+      : item;
+
+    const div = document.createElement("div");
+    div.className = "record";
+
+    const text = document.createElement("div");
+    text.textContent = entry.text || "";
+    div.appendChild(text);
+
+    if (entry.date) {
+      const date = document.createElement("span");
+      date.className = "record-time";
+
+      const parsed = new Date(entry.date);
+      date.textContent = isNaN(parsed.getTime())
+        ? ""
+        : parsed.toLocaleString("ar-IQ");
+
+      div.appendChild(date);
+    }
+
+    records.appendChild(div);
+  });
+}
+
+function clearHistory() {
+  localStorage.removeItem("calcHistory");
+  showHistory();
+}
+
+function exportHistory() {
+  const history = JSON.parse(localStorage.getItem("calcHistory") || "[]");
+
+  if (!history.length) {
+    alert("السجل فارغ حالياً");
+    return;
+  }
+
+  const quote = value => '"' + String(value).replace(/"/g, '""') + '"';
+
+  const rows = [
+    ["العملية", "التاريخ والوقت"],
+    ...history.map(item => {
+      const entry = typeof item === "string"
+        ? {text: item, date: ""}
+        : item;
+
+      return [
+        entry.text || "",
+        entry.date ? new Date(entry.date).toLocaleString("ar-IQ") : ""
+      ];
+    })
+  ];
+
+  const csv = "\\uFEFF" + rows.map(row => row.map(quote).join(",")).join("\\r\\n");
+  const blob = new Blob([csv], {type: "text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "Abdullah-Calculator-History.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+updateProControls();
+
+document.addEventListener("keydown", e => {
+  if (/^[0-9.+\-*/]$/.test(e.key)) add(e.key);
+  else if (e.key === "Enter") calculate();
+  else if (e.key === "Backspace") backspace();
+  else if (e.key === "Escape") clearAll();
+});
+
+
+showHistory();
+</script>
+
+<script>
+function closeSplash() {
+  const splash = document.getElementById("splash-screen");
+  splash.classList.add("splash-hidden");
+  setTimeout(() => splash.remove(), 750);
+}
+</script>
+</body>
+</html>
+

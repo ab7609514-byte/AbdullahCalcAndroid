@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#101827">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Abdullah Calculator V5</title>
+/*<style> V7 - Tablet Full Screen Design */
+
+html {
+    min-height: 100%;
+    background: #080d18;
+}
+
+body {
+    margin: 0;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 16px;
+    display: block;
+    background: linear-gradient(145deg,#080d18,#17243a);
+}
+
+.app {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+button {
+    min-height: 65px;
+    font-size: 23px;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 8px;
+    }
+
+    .app {
+        padding: 16px;
+    }
+}
+<style>
+* { box-sizing:border-box; }
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("Offline mode enabled"))
+      .catch(error => console.error(error));
+  });
+}
+</script>
+body {
+  margin:0; min-height:100vh;
+  background:linear-gradient(145deg,#080d18,#17243a);
+  color:white; font-family:Arial,sans-serif;
+  display:flex; justify-content:center; align-items:center;
+  padding:18px;
+}
+.app {
+  width:100%; max-width:410px;
+  background:#111c2e; padding:22px;
+  border:1px solid #263b55;
+  border-radius:25px;
+  box-shadow:0 15px 55px #0009;
+}
+h2 {text-align:center;color:#67e8f9;margin:5px;}
+.sub {text-align:center;color:#91a5bd;font-size:12px;margin-bottom:20px;}
+.display {
+  background:#081321;padding:20px;
+  border-radius:16px;text-align:left;
+  margin-bottom:18px;min-height:100px;
+  overflow-wrap:anywhere;
+}
+#expression {color:#94a3b8;font-size:17px;min-height:25px;}
+#result {font-size:34px;color:#67e8f9;margin-top:8px;}
+.buttons {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+button {
+  border:0;border-radius:13px;padding:18px 5px;
+  font-size:21px;color:white;background:#26364d;
+  cursor:pointer;touch-action:manipulation;
+}
+button:active {transform:scale(.95);}
+.op {background:#164e63;color:#67e8f9;}
+.clear {background:#713b49;}
+.equal {background:#0891b2;grid-column:span 2;}
+.history {
+  margin-top:20px;background:#081321;
+  padding:15px;border-radius:15px;
+}
+.history h3 {color:#67e8f9;margin-top:0;}
+#records {max-height:150px;overflow:auto;color:#cbd5e1;font-size:14px;}
+.record {padding:8px;border-bottom:1px solid #26364d;}
+.small {
+  font-size:14px;padding:10px 14px;
+  background:#26364d;margin-top:10px;
+}
+#splash-screen {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  background:radial-gradient(circle,#164e63,#080d18 75%);
+  color:white;
+  text-align:center;
+  transition:opacity .7s ease;
+}
+#splash-screen h1 {
+  color:#67e8f9;
+  font-size:32px;
+  letter-spacing:2px;
+}
+#splash-screen p {color:#cbd5e1;}
+#splash-screen button {
+  margin-top:25px;
+  padding:14px 30px;
+  background:#0891b2;
+  border:0;
+  border-radius:14px;
+  color:white;
+}
+.splash-hidden {
+  opacity:0;
+  pointer-events:none;
+}
+</style>
+</head>
+<body>\n
+<div id="splash-screen">
+  <div style="font-size:65px">🧮</div>
+  <h1>ABDULLAH CALC</h1>
+  <p>PROFESSIONAL EDITION</p>
+  <p>Welcome Abdullah</p>
+  <button onclick="closeSplash()">START CALCULATOR</button>
+</div>
+
+<div class="app">
+  <h2>ABDULLAH CALC</h2>
+  <div class="sub">PROFESSIONAL EDITION V5</div>
+
+  <div class="display">
+    <div id="expression">جاهز للحساب</div>
+    <div id="result">0</div>
+  </div>
+
+  <div class="buttons">
+    <button class="clear" onclick="clearAll()">AC</button>
+    <button onclick="backspace()">⌫</button>
+    <button class="op" onclick="percent()">%</button>
+    <button class="op" onclick="add('/')">÷</button>
+
+    <button onclick="add('7')">7</button>
+    <button onclick="add('8')">8</button>
+    <button onclick="add('9')">9</button>
+    <button class="op" onclick="add('*')">×</button>
+
+    <button onclick="add('4')">4</button>
+    <button onclick="add('5')">5</button>
+    <button onclick="add('6')">6</button>
+    <button class="op" onclick="add('-')">−</button>
+
+    <button onclick="add('1')">1</button>
+    <button onclick="add('2')">2</button>
+    <button onclick="add('3')">3</button>
+    <button class="op" onclick="add('+')">+</button>
+
+    <button onclick="add('00')">00</button>
+    <button onclick="add('0')">0</button>
+    <button onclick="add('.')">.</button>
+    <button class="equal" onclick="calculate()">=</button>
+  </div>
+
+  <div class="history">
+    <h3>سجل العمليات</h3>
+    <div id="records">لا توجد عمليات بعد</div>
+    <button class="small" onclick="clearHistory()">مسح السجل</button>
+  </div>
+</div>
+
+<script>
+let expression = "";
+const result = document.getElementById("result");
+const exp = document.getElementById("expression");
+const records = document.getElementById("records");
+
+function update() {
+  exp.textContent = expression || "جاهز للحساب";
+}
+
+function add(value) {
+  if (expression.length >= 100) return;
+  expression += value;
+  update();
+}
+
+function clearAll() {
+  expression = "";
+  result.textContent = "0";
+  update();
+}
+
+function backspace() {
+  expression = expression.slice(0,-1);
+  update();
+}
+
+function calculate() {
+  if (!expression) return;
+
+  try {
+    if (!/^[0-9+\-*/().\s]+$/.test(expression))
+      throw Error();
+
+    const answer = Function('"use strict"; return (' + expression + ')')();
+
+    if (typeof answer !== "number" || !Number.isFinite(answer))
+      throw Error();
+
+    const formatted = Number(answer.toPrecision(12)).toString();
+
+    result.textContent = formatted;
+    saveRecord(expression + " = " + formatted);
+    expression = formatted;
+    update();
+  } catch {
+    result.textContent = "خطأ";
+  }
+}
+
+function percent() {
+  if (!expression) return;
+  try {
+    if (!/^[0-9+\-*/().\s]+$/.test(expression)) throw Error();
+    const value = Function('"use strict"; return (' + expression + ')')();
+    if (!Number.isFinite(value)) throw Error();
+    expression = String(value / 100);
+    update();
+  } catch {
+    result.textContent = "خطأ";
+  }
+}
+
+function saveRecord(item) {
+  let history = JSON.parse(localStorage.getItem("calcHistory") || "[]");
+  history.unshift(item);
+  history = history.slice(0,50);
+  localStorage.setItem("calcHistory",JSON.stringify(history));
+  showHistory();
+}
+
+function showHistory() {
+  const history = JSON.parse(localStorage.getItem("calcHistory") || "[]");
+  records.innerHTML = "";
+  if (!history.length) {
+    records.textContent = "لا توجد عمليات بعد";
+    return;
+  }
+  history.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "record";
+    div.textContent = item;
+    records.appendChild(div);
+  });
+}
+
+function clearHistory() {
+  localStorage.removeItem("calcHistory");
+  showHistory();
+}
+
+document.addEventListener("keydown", e => {
+  if (/^[0-9.+\-*/]$/.test(e.key)) add(e.key);
+  else if (e.key === "Enter") calculate();
+  else if (e.key === "Backspace") backspace();
+  else if (e.key === "Escape") clearAll();
+});
+
+
+showHistory();
+</script>
+
+<script>
+function closeSplash() {
+  const splash = document.getElementById("splash-screen");
+  splash.classList.add("splash-hidden");
+  setTimeout(() => splash.remove(), 750);
+}
+</script>
+</body>
+</html>
+
